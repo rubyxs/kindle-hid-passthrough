@@ -178,13 +178,15 @@ def _parse_hcd(data):
     return commands
 
 
-def download_firmware(device_path, firmware_dir, baud_rate=115200):
+def download_firmware(device_path, firmware_dir, baud_rate=115200, flow_control=None):
     """Download BCM .hcd firmware to the chip over UART.
 
     Args:
         device_path: UART device (e.g. /dev/ttymxc2).
         firmware_dir: Directory containing .hcd firmware files.
         baud_rate: Initial UART baud rate.
+        flow_control: Optional serial flow control mode. Currently supports
+            'rtscts' to enable RTS/CTS hardware handshaking.
 
     Returns:
         True if firmware was downloaded successfully.
@@ -206,13 +208,15 @@ def download_firmware(device_path, firmware_dir, baud_rate=115200):
 
     log.info(f"Firmware has {len(commands)} HCI commands")
 
+    use_rtscts = flow_control == 'rtscts'
+
     port = serial.Serial(
         port=device_path,
         baudrate=baud_rate,
         bytesize=serial.EIGHTBITS,
         parity=serial.PARITY_NONE,
         stopbits=serial.STOPBITS_ONE,
-        rtscts=False,
+        rtscts=use_rtscts,
         timeout=CMD_TIMEOUT,
     )
 

@@ -179,7 +179,12 @@ def _prepare_brcm(kindle, settle_time):
         log.error("BCM chip hardware bring-up failed")
         return False
 
-    if not download_firmware(device_path, kindle.firmware_dir, kindle.baud_rate or 115200):
+    if not download_firmware(
+        device_path,
+        kindle.firmware_dir,
+        kindle.baud_rate or 115200,
+        kindle.flow_control,
+    ):
         log.error("BCM firmware download failed")
         return False
 
